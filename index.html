@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Pitaya Player</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <div id="app">
+      <section class="biblioteca">
+        <header class="marca">
+          <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="24" y="24" width="464" height="464" rx="108" fill="#1E1E1E" />
+            <rect x="24" y="24" width="464" height="464" rx="108" stroke="#FF007F" stroke-width="12" />
+            <g transform="translate(272 258) scale(1.28) translate(-300.5 -250)">
+              <path d="M180 120C180 110.6 187.6 103 197 103C200.2 103 203.4 103.9 206.2 105.6L416.2 235.6C424.2 240.6 426.6 251.2 421.6 259.2C420.2 261.4 418.4 263.2 416.2 264.4L206.2 394.4C198.2 399.4 187.6 397 182.6 389C180.9 386.2 180 383 180 379.8V120Z" fill="#FF007F" />
+              <path d="M380 210C395 180 390 140 360 120C330 100 290 110 275 140L380 210Z" fill="#39FF14" />
+              <circle cx="230" cy="200" r="9" fill="#121212" opacity="0.6" />
+              <circle cx="260" cy="250" r="9" fill="#121212" opacity="0.6" />
+              <circle cx="230" cy="300" r="9" fill="#121212" opacity="0.6" />
+              <circle cx="290" cy="220" r="9" fill="#121212" opacity="0.6" />
+              <circle cx="290" cy="280" r="9" fill="#121212" opacity="0.6" />
+            </g>
+          </svg>
+          <span>Pitaya <small>Player</small></span>
+        </header>
+        <ul id="lista" class="lista"></ul>
+        <div id="status" class="status" role="status"></div>
+        <button id="abrir" class="botao destaque">Abrir arquivo .pitaya</button>
+      </section>
+
+      <main class="palco">
+        <header class="topo">
+          <button id="voltar" class="botao icone" aria-label="Voltar para as músicas"></button>
+          <div class="topo-texto">
+            <h1 id="titulo"></h1>
+            <div id="meta" class="meta"></div>
+          </div>
+        </header>
+
+        <div class="painel-tempo">
+          <div class="tempo-bloco">
+            <span id="tempo">0:00</span>
+            <span id="total">0:00</span>
+          </div>
+          <div class="secao-bloco">
+            <span class="rotulo">Parte</span>
+            <span id="parteAtual"></span>
+            <span id="proxima"></span>
+          </div>
+        </div>
+
+        <div id="cartoes" class="cartoes" aria-label="Ir para a parte"></div>
+
+        <div id="linha" class="linha">
+          <div id="partes" class="partes"></div>
+          <canvas id="onda"></canvas>
+          <div id="cabeca" class="cabeca"></div>
+        </div>
+        <div id="statusPlayer" class="status" role="status"></div>
+
+        <div class="mixer">
+          <div class="faixa master">
+            <div class="faixa-nome">Master</div>
+            <input id="masterVol" type="range" min="0" max="1.5" step="0.01" aria-label="Volume geral das faixas" />
+            <span id="masterPct" class="pct"></span>
+          </div>
+          <div id="mixer" class="mixer"></div>
+          <div class="faixa utilitaria">
+            <div class="faixa-nome">Metrônomo</div>
+            <input id="metroVol" type="range" min="0" max="1" step="0.01" aria-label="Volume do metrônomo" />
+            <span id="metroPct" class="pct"></span>
+            <button id="acento" class="botao mini largo">Acento no 1</button>
+          </div>
+          <div class="faixa utilitaria simples">
+            <div class="faixa-nome">Voz guia</div>
+            <input id="guiaVol" type="range" min="0" max="1.2" step="0.01" aria-label="Volume da voz guia" />
+            <span id="guiaPct" class="pct"></span>
+          </div>
+        </div>
+
+        <nav class="transporte">
+          <button id="parar" class="botao"></button>
+          <button id="metro" class="botao"></button>
+          <button id="tocar" class="botao grande"></button>
+          <button id="guia" class="botao"></button>
+          <button id="contagem" class="botao"></button>
+        </nav>
+      </main>
+
+      <dialog id="pergunta">
+        <h2 id="perguntaTitulo"></h2>
+        <p id="perguntaTexto"></p>
+        <div id="perguntaBotoes" class="pergunta-botoes"></div>
+      </dialog>
+    </div>
+  </body>
+</html>

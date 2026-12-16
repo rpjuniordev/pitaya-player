@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.pitaya_player" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/pitaya_fundo</item>
+    </style>
+</resources>
