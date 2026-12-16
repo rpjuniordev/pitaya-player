@@ -16,9 +16,9 @@ Aplicativo **Android** que toca, no ensaio ou ao vivo, as músicas preparadas no
 ## Telas
 
 <p align="center">
-  <img src="docs/musica.png" alt="Música aberta no Pitaya Player: tempo, parte atual, próximas partes e volumes">
+  <img width="45%" src="docs/musica.png" alt="Música aberta no Pitaya Player: tempo, parte atual, próximas partes e volumes">
   &nbsp;&nbsp;
-  <img src="docs/mixer.png" alt="Volumes das faixas, do metrônomo e da voz guia">
+  <img width="45%" src="docs/mixer.png" alt="Volumes das faixas, do metrônomo e da voz guia">
 </p>
 
 ## Instalar
