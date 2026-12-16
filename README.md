@@ -13,6 +13,14 @@ Aplicativo **Android** que toca, no ensaio ou ao vivo, as músicas preparadas no
 - Toque numa parte para ir direto a ela.
 - Pausa sozinho se o fone for desconectado e mantém a tela acesa.
 
+## Telas
+
+<p align="center">
+  <img src="docs/musica.png" alt="Música aberta no Pitaya Player: tempo, parte atual, próximas partes e volumes">
+  &nbsp;&nbsp;
+  <img src="docs/mixer.png" alt="Volumes das faixas, do metrônomo e da voz guia">
+</p>
+
 ## Instalar
 
 1. No celular, abra a página de [downloads](../../releases/latest) e baixe o arquivo `.apk`.
