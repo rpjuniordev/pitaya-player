@@ -97,6 +97,8 @@ pub struct Carregada {
     pub song: Song,
     pub info: InfoMusica,
     pub cues: Vec<Cue>,
+    /// Falas "1, 2, 3, 4" da contagem; vazio se faltar alguma.
+    pub contagem: Vec<Arc<Vec<f32>>>,
 }
 
 fn ler_template(pasta: &Path) -> Result<TemplateArq, String> {
@@ -193,6 +195,24 @@ fn reamostrar_estereo(dados: &[f32], de: u32) -> Vec<f32> {
 
 type Vozes = HashMap<String, Arc<Vec<f32>>>;
 
+/// Deixa todas as vozes no mesmo volume percebido: nível médio da fala em -16 dB,
+/// sem o pico passar de 0,9. Só pelo pico, falas curtas como "um" saltavam das outras.
+fn nivelar_voz(dados: &mut [f32]) {
+    const NIVEL: f32 = 0.158;
+    let pico = dados.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+    if pico <= 1e-4 {
+        return;
+    }
+    // o silêncio entre as sílabas e no fim não conta
+    let (soma, n) = dados
+        .iter()
+        .filter(|v| v.abs() > 0.011 * pico)
+        .fold((0.0f64, 0u32), |(s, n), v| (s + (*v as f64).powi(2), n + 1));
+    let medio = (soma / n.max(1) as f64).sqrt() as f32;
+    let g = (0.9 / pico).min(NIVEL / medio);
+    dados.iter_mut().for_each(|v| *v *= g);
+}
+
 fn carregar_vozes(dir: &Path, mapa: &mut Vozes) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let p = e.path();
@@ -200,21 +220,27 @@ fn carregar_vozes(dir: &Path, mapa: &mut Vozes) {
         // uma voz estragada não impede a música de tocar
         let Ok((dados, taxa)) = decodificar::<f32>(&p) else { continue };
         let mut dados = reamostrar_estereo(&dados, taxa);
-        let pico = dados.iter().fold(0.0f32, |m, v| m.max(v.abs()));
-        if pico > 1e-4 {
-            let g = 0.9 / pico;
-            dados.iter_mut().for_each(|v| *v *= g);
-        }
+        nivelar_voz(&mut dados);
         mapa.insert(chave, Arc::new(dados));
     }
 }
 
-/// Vozes da música: as do app completam o que faltar nas que vieram no .pitaya.
+/// Vozes da música: as do app vencem, como no Editor (um .pitaya antigo traz a voz antiga);
+/// as do .pitaya completam o que faltar.
 fn vozes_da_musica(pasta: &Path, vozes_do_app: &Path) -> Vozes {
     let mut mapa = HashMap::new();
-    carregar_vozes(vozes_do_app, &mut mapa);
     carregar_vozes(&pasta.join("vozes"), &mut mapa);
+    carregar_vozes(vozes_do_app, &mut mapa);
     mapa
+}
+
+/// um.wav, dois.wav, tres.wav e quatro.wav (só números no nome não serviriam: ver `chave_clip`).
+fn falas_contagem(clips: &Vozes) -> Vec<Arc<Vec<f32>>> {
+    ["um", "dois", "tres", "quatro"]
+        .iter()
+        .map(|n| clips.get(*n).cloned())
+        .collect::<Option<_>>()
+        .unwrap_or_default()
 }
 
 /// Um aviso de voz por parte, começando `antecedencia` batidas antes da entrada da parte.
@@ -296,6 +322,7 @@ pub fn carregar(pasta: &Path, vozes_do_app: &Path) -> Result<Carregada, String> 
         avisos.push("não encontrei as vozes guia.".to_string());
     }
     let cues = montar_cues(&t.partes, &t.batidas_s, t.guia.antecedencia_batidas, &clips);
+    let contagem = falas_contagem(&clips);
     let info = InfoMusica {
         pasta: pasta.to_string_lossy().into_owned(),
         titulo,
@@ -307,7 +334,7 @@ pub fn carregar(pasta: &Path, vozes_do_app: &Path) -> Result<Carregada, String> 
         partes: t.partes,
         avisos,
     };
-    Ok(Carregada { song, info, cues })
+    Ok(Carregada { song, info, cues, contagem })
 }
 
 /// Lista as músicas da biblioteca: cada subpasta que tem um template.json.
@@ -386,7 +413,13 @@ mod testes {
         assert_eq!(c.cues.len(), 2);
         assert!(c.cues[0].time_s < 0.0, "a primeira parte é falada antes da contagem");
         assert!((c.cues[1].time_s - 0.5).abs() < 1e-9);
-        assert_eq!(c.cues[1].clip.len(), 60, "a voz do .pitaya vence a do app");
+        assert_eq!(c.cues[1].clip.len(), 200, "a voz do app vence a do .pitaya");
+        assert!((c.cues[1].clip[0] - 0.158).abs() < 1e-3, "nível médio em 0,158");
+        assert!(c.contagem.is_empty());
+        for n in ["um", "dois", "tres", "quatro"] {
+            escrever_wav(&app.join(format!("{n}.wav")), 1, 44100, &[0.5; 10]);
+        }
+        assert_eq!(carregar(&p, &app).unwrap().contagem.len(), 4);
     }
 
     #[test]

@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import { iniciarApoio } from "./apoio";
+import { iniciarSobre } from "./sobre";
 
 interface Parte { nome: string; inicio_s: number; fim_s: number; confianca: number }
 interface InfoMusica {
@@ -18,10 +20,18 @@ const svg = (corpo: string, tam = 24) =>
   `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="currentColor" aria-hidden="true">${corpo}</svg>`;
 const traco = (d: string) =>
   `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+/** Seta em volta de um 5: pular 5 segundos para trás ou para a frente. */
+function pulo(frente: boolean): string {
+  const seta = traco("M11.5 4.5a8 8 0 1 1-7.4 5M11.5 4.5 14.6 1.6M11.5 4.5l3.1 2.9");
+  return svg((frente ? `<g transform="matrix(-1 0 0 1 24 0)">${seta}</g>` : seta) +
+    '<text x="12" y="16.2" text-anchor="middle" font-size="10" font-weight="700">5</text>', 28);
+}
 const ICONES = {
   tocar: svg('<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/>', 28),
   pausar: svg('<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>', 28),
   inicio: svg('<rect x="5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19 5.6v12.8a.8.8 0 0 1-1.25.66l-9-6.4a.8.8 0 0 1 0-1.32l9-6.4A.8.8 0 0 1 19 5.6Z"/>'),
+  voltar5: pulo(false),
+  avancar5: pulo(true),
   voltar: svg(traco("M14.5 5.5 8 12l6.5 6.5")),
   metro: svg(traco("M8.5 4h7l3 16h-13zM12 15l5-9M6.5 15h11")),
   voz: svg(traco("M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3ZM6 11a6 6 0 0 0 12 0M12 17v3")),
@@ -262,6 +272,11 @@ async function irPara(segundos: number) {
   await chamar("ir_para", { segundos });
 }
 
+/** Pula alguns segundos a partir de onde a música está; toques seguidos somam. */
+async function pular(segundos: number) {
+  if (info) await irPara(Math.min(info.duracao_s, Math.max(0, estado.posicao_s + segundos)));
+}
+
 async function alternarTocar() {
   if (!info) return;
   if (estado.tocando) await chamar("pausar");
@@ -384,17 +399,40 @@ function ligarLinha() {
   linha.addEventListener("pointercancel", () => { arrastando = null; });
 }
 
+/** Janelas que o botão Voltar do Android fecha, em vez de sair do app. */
+const janelas: HTMLDialogElement[] = [];
+function abrirJanela(dlg: HTMLDialogElement) {
+  if (dlg.open) return;
+  janelas.push(dlg);
+  history.pushState({ janela: true }, "");
+  dlg.showModal();
+  dlg.scrollTop = 0;
+}
+
 // -------------------------------------------------------------------- início
 window.addEventListener("DOMContentLoaded", () => {
   $("voltar").innerHTML = ICONES.voltar;
   rotular("parar", ICONES.inicio, "Início");
   rotular("metro", ICONES.metro, "Metrônomo");
   rotular("guia", ICONES.voz, "Voz guia");
+  $("voltar5").innerHTML = `${ICONES.voltar5}<span>Voltar 5 s</span>`;
+  $("avancar5").innerHTML = `<span>Avançar 5 s</span>${ICONES.avancar5}`;
+  $("voltar5").addEventListener("click", () => void pular(-5));
+  $("avancar5").addEventListener("click", () => void pular(5));
   mostrarAjustes();
 
   $("abrir").addEventListener("click", () => void abrirArquivo());
   $("voltar").addEventListener("click", () => history.back());
-  window.addEventListener("popstate", () => $("app").classList.remove("player-ativo"));
+  window.addEventListener("popstate", () => {
+    const aberta = janelas.pop();
+    if (aberta) aberta.close();
+    else $("app").classList.remove("player-ativo");
+  });
+  for (const id of ["sobre", "apoio"]) {
+    $(id).addEventListener("cancel", (ev) => { ev.preventDefault(); history.back(); });
+  }
+  iniciarSobre(abrirJanela);
+  iniciarApoio(abrirJanela);
   $("pergunta").addEventListener("cancel", (ev) => { ev.preventDefault(); fecharPergunta(""); });
 
   $("tocar").addEventListener("click", () => void alternarTocar());

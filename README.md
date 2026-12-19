@@ -4,13 +4,16 @@
 
 Aplicativo **Android** que toca, no ensaio ou ao vivo, as músicas preparadas no [Pitaya Editor](../../../pitaya-editor): faixas separadas, metrônomo e uma voz que avisa a próxima parte. É gratuito, de código aberto e todo em português.
 
+> **Aviso de autoria:** Pitaya © 2026 Ronaldo Jr (rpjuniordev). A versão oficial e gratuita
+> está só em **[github.com/rpjuniordev/pitaya-player](https://github.com/rpjuniordev/pitaya-player)**. Se te cobraram pelo Pitaya, você pagou por algo gratuito.
+
 ## O que ele faz
 
 - Abre arquivos `.pitaya` e guarda as músicas no celular.
 - Volume, solo e mudo em cada faixa, mais um volume geral.
 - Metrônomo alinhado à música, com contagem inicial.
-- Voz guia que anuncia a próxima parte.
-- Toque numa parte para ir direto a ela.
+- Voz guia que anuncia a próxima parte e fala a contagem de entrada.
+- Toque numa parte para ir direto a ela, ou volte e avance de 5 em 5 segundos.
 - Pausa sozinho se o fone for desconectado e mantém a tela acesa.
 
 ## Telas
@@ -51,6 +54,14 @@ O `gerar-apk.ps1` é o script do autor: os caminhos são do PC dele, e a chave d
 
 Nenhuma música acompanha o Pitaya. Use apenas músicas que você tem o direito de usar.
 
+## Apoie o Pitaya
+
+O Pitaya é gratuito e sempre vai ser. Se ele te ajudou, você pode apoiar o desenvolvimento
+com qualquer valor pelo Pix, no botão **Apoie o Pitaya** (no fim da lista de músicas) ou na tela
+**Sobre**. É voluntário e não libera nenhuma função extra: é só um obrigado.
+
 ## Licença
 
 [MIT](LICENSE), por Rpjunior. Os projetos usados estão em [CREDITOS.md](CREDITOS.md).
+
+Vozes guia: Rpjunior. Os áudios (`src-tauri/vozes`) ficam fora da licença MIT do código.

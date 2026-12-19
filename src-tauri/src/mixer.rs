@@ -58,6 +58,8 @@ pub enum Cmd {
     Load(Arc<Song>),
     /// Substitui a lista de avisos de voz (ordem qualquer).
     Cues(Vec<Cue>),
+    /// Falas "1, 2, 3, 4" da contagem inicial (vazio = só os cliques).
+    Contagem(Vec<Arc<Vec<f32>>>),
     Guide { on: bool, gain: f32 },
     /// `count_in` = quantas batidas de contagem antes de começar (0 = sem contagem).
     Play { count_in: u32 },
@@ -171,6 +173,8 @@ pub struct Renderer {
     click: Option<Click>,
     guide_on: bool,
     guide_gain: f32,
+    /// Falas da contagem, do 1 ao 4.
+    falas_ci: Vec<Arc<Vec<f32>>>,
     cues: Vec<Cue>,
     next_cue: usize,
     voice: Option<Voice>,
@@ -202,6 +206,7 @@ impl Renderer {
             click: None,
             guide_on: true,
             guide_gain: 0.9,
+            falas_ci: Vec::new(),
             cues: Vec::new(),
             next_cue: 0,
             voice: None,
@@ -258,6 +263,7 @@ impl Renderer {
                     .cues
                     .partition_point(|c| c.time_s * SRC_RATE < ref_pos - 0.5);
             }
+            Cmd::Contagem(falas) => self.falas_ci = falas,
             Cmd::Guide { on, gain } => {
                 self.guide_on = on;
                 self.guide_gain = gain.clamp(0.0, 1.5);
@@ -440,6 +446,13 @@ impl Renderer {
                 let accent = self.ci[self.ci_idx].1;
                 self.ci_idx += 1;
                 self.trigger_click(accent, true);
+                // a voz conta junto com o clique e sempre termina no 4 (contagem de 2: "3, 4")
+                let faltam = self.ci.len() - self.ci_idx;
+                let n = self.falas_ci.len();
+                if self.guide_on && n > 0 {
+                    let clip = Arc::clone(&self.falas_ci[n - 1 - faltam % n]);
+                    self.voice = Some(Voice { clip, pos: 0.0 });
+                }
             }
             // cliques das batidas da música
             while self.next_beat < song.beats.len()
@@ -1001,6 +1014,24 @@ mod testes {
         // no meio de uma parte, ou com a guia desligada: entra direto
         assert_eq!((anuncio(5.0, 0, true).0, anuncio(5.0, 0, true).2), (None, 0));
         assert_eq!((anuncio(0.0, 0, false).0, anuncio(0.0, 0, false).2), (None, 0));
+    }
+
+    #[test]
+    fn contagem_falada_acompanha_os_cliques() {
+        // amostra logo depois do clique (45 ms) de cada batida da contagem; "n" vale n/10
+        let contar = |contagem: u32, guia: bool| -> Vec<f32> {
+            let (mut r, tx, _) = motor(44100.0);
+            let beats: Vec<f64> = (0..4).map(|k| k as f64 * 0.5).collect();
+            tx.send(Cmd::Load(musica(vec![faixa("a", 2 * R, 0.0, 0.0)], beats, 120.0, 0))).unwrap();
+            tx.send(Cmd::Guide { on: guia, gain: 1.0 }).unwrap();
+            tx.send(Cmd::Contagem((1..=4).map(|n| clip(R / 4, n as f32 / 10.0)).collect())).unwrap();
+            tx.send(Cmd::Play { count_in: contagem }).unwrap();
+            let out = render(&mut r, 3 * R);
+            (0..=contagem as usize).map(|k| (esq(&out, k * R / 2 + R / 10) * 10.0).round()).collect()
+        };
+        assert_eq!(contar(4, true), [1.0, 2.0, 3.0, 4.0, 0.0]);
+        assert_eq!(contar(2, true), [3.0, 4.0, 0.0]);
+        assert_eq!(contar(4, false), [0.0; 5], "voz guia desligada: só cliques");
     }
 
     #[test]

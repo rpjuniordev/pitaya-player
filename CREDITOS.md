@@ -12,6 +12,7 @@ Ele só existe por causa dos projetos abaixo. Cada um continua sob a própria li
 | zip | https://github.com/zip-rs/zip2 | MIT |
 | serde e serde_json | https://serde.rs | MIT ou Apache-2.0 |
 | Oboe (saída de som) | https://github.com/google/oboe e https://github.com/katyo/oboe-rs | Apache-2.0 |
+| qrcode-generator 2.0.4 (desenho do QR Code Pix), © Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator | MIT |
 | Vite e TypeScript (só para compilar) | https://vite.dev e https://www.typescriptlang.org | MIT e Apache-2.0 |
 
 ## Fontes e vozes
@@ -20,7 +21,7 @@ Ele só existe por causa dos projetos abaixo. Cada um continua sob a própria li
 |---|---|---|
 | Poppins | https://github.com/itfoundry/Poppins | SIL OFL 1.1 (texto em `src/fonts/LICENSE-Poppins.txt`) |
 | Roboto Mono | https://github.com/googlefonts/robotomono | SIL OFL 1.1 (texto em `src/fonts/LICENSE-RobotoMono.txt`) |
-| Vozes guia (`src-tauri/vozes`) | geradas com o Kokoro-82M, voz Dora (`pf_dora`): https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 |
+| Vozes guia (`src-tauri/vozes`) | Rpjunior | do autor; os áudios ficam fora da licença MIT do código |
 
 ## Bibliotecas Android
 
@@ -36,7 +37,7 @@ Estes componentes são usados sem modificação, e o código-fonte deles está e
 
 ## Todas as bibliotecas Rust
 
-Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponíveis em https://crates.io.
+Versão para Android, conforme o `Cargo.lock`. São 266 pacotes, todos disponíveis em https://crates.io.
 
 | Pacote | Versão | Licença |
 |---|---|---|
@@ -60,8 +61,8 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | byteorder | 1.5.1 | Unlicense OR MIT |
 | bytes | 1.12.2 | MIT |
 | camino | 1.2.6 | MIT OR Apache-2.0 |
-| cargo_metadata | 0.23.1 | MIT |
 | cargo-platform | 0.3.3 | MIT OR Apache-2.0 |
+| cargo_metadata | 0.23.1 | MIT |
 | cesu8 | 1.1.0 | Apache-2.0/MIT |
 | cfb | 0.14.0 | MIT |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 |
@@ -137,6 +138,8 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | indexmap | 2.15.0 | Apache-2.0 OR MIT |
 | infer | 0.22.0 | MIT |
 | ipnet | 2.12.3 | MIT OR Apache-2.0 |
+| is-docker | 0.2.0 | MIT |
+| is-wsl | 0.4.0 | MIT |
 | itoa | 1.0.19 | MIT OR Apache-2.0 |
 | jni | 0.21.1 | MIT/Apache-2.0 |
 | jni-sys | 0.3.1 | MIT OR Apache-2.0 |
@@ -160,13 +163,15 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | ndk-context | 0.1.1 | MIT OR Apache-2.0 |
 | ndk-sys | 0.6.0+11769913 | MIT OR Apache-2.0 |
 | new_debug_unreachable | 1.0.6 | MIT |
-| num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
-| num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 |
 | num-derive | 0.4.2 | MIT OR Apache-2.0 |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 |
+| num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
+| num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | oboe | 0.6.1 | Apache-2.0 |
 | oboe-sys | 0.6.1 | Apache-2.0 |
+| once_cell | 1.21.4 | MIT OR Apache-2.0 |
+| open | 5.4.5 | MIT |
 | option-ext | 0.2.0 | MPL-2.0 |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 |
@@ -199,6 +204,7 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | selectors | 0.41.0 | MPL-2.0 |
 | semver | 1.0.28 | MIT OR Apache-2.0 |
 | serde | 1.0.230 | MIT OR Apache-2.0 |
+| serde-untagged | 0.1.9 | MIT OR Apache-2.0 |
 | serde_core | 1.0.230 | MIT OR Apache-2.0 |
 | serde_derive | 1.0.230 | MIT OR Apache-2.0 |
 | serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 |
@@ -207,7 +213,6 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | serde_spanned | 1.1.3 | MIT OR Apache-2.0 |
 | serde_with | 3.25.0 | MIT OR Apache-2.0 |
 | serde_with_macros | 3.25.0 | MIT OR Apache-2.0 |
-| serde-untagged | 0.1.9 | MIT OR Apache-2.0 |
 | serialize-to-javascript | 0.1.2 | MIT OR Apache-2.0 |
 | serialize-to-javascript-impl | 0.1.2 | MIT OR Apache-2.0 |
 | servo_arc | 0.5.0 | MIT OR Apache-2.0 |
@@ -242,6 +247,7 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | tauri-macros | 2.8.1 | Apache-2.0 OR MIT |
 | tauri-plugin-dialog | 2.9.0 | Apache-2.0 OR MIT |
 | tauri-plugin-fs | 2.8.0 | Apache-2.0 OR MIT |
+| tauri-plugin-opener | 2.7.3 | Apache-2.0 OR MIT |
 | tauri-runtime | 2.13.1 | Apache-2.0 OR MIT |
 | tauri-runtime-wry | 2.14.0 | Apache-2.0 OR MIT |
 | tauri-utils | 2.11.1 | Apache-2.0 OR MIT |
@@ -266,6 +272,7 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | tower-layer | 0.3.3 | MIT |
 | tower-service | 0.3.3 | MIT |
 | tracing | 0.1.45 | MIT |
+| tracing-attributes | 0.1.32 | MIT |
 | tracing-core | 0.1.37 | MIT |
 | try-lock | 0.2.5 | MIT |
 | typed-path | 0.13.0 | MIT OR Apache-2.0 |
@@ -274,13 +281,13 @@ Versão para Android, conforme o `Cargo.lock`. São 260 pacotes, todos disponív
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | url | 2.5.9 | MIT OR Apache-2.0 |
 | urlpattern | 0.6.0 | MIT |
-| utf_types | 1.0.0 | Apache-2.0 OR MIT |
 | utf8_iter | 1.1.0 | Apache-2.0 OR MIT |
+| utf_types | 1.0.0 | Apache-2.0 OR MIT |
 | uuid | 1.29.3 | Apache-2.0 OR MIT |
 | walkdir | 2.5.1 | Unlicense/MIT |
 | want | 0.3.2 | MIT |
-| web_atoms | 0.3.0 | MIT OR Apache-2.0 |
 | web-time | 1.1.0 | MIT OR Apache-2.0 |
+| web_atoms | 0.3.0 | MIT OR Apache-2.0 |
 | winapi-util | 0.1.11 | Unlicense OR MIT |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 |

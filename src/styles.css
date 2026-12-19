@@ -126,6 +126,39 @@ dialog h2 { font-size: 19px; margin-bottom: 8px; }
 dialog p { color: var(--suave); margin-bottom: 18px; }
 .pergunta-botoes { display: flex; flex-direction: column; gap: 10px; }
 
+/* ---------- pular 5 segundos ---------- */
+.pulos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pulos .botao { font-weight: 600; }
+
+/* ---------- sobre e apoie ---------- */
+.rodape { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.pilula { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 14px; background: transparent; border: 1px solid var(--rosa); border-radius: 999px; color: var(--rosa); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.pilula:active { background: rgba(255, 0, 127, 0.14); }
+.pilula.neutra { border-color: var(--borda); color: var(--texto); font-weight: 400; }
+.pilula.neutra svg { color: var(--rosa); }
+[hidden] { display: none !important; }
+.janela { max-height: calc(100vh - 24px); overflow-y: auto; }
+.janela[open] { display: flex; flex-direction: column; gap: 12px; }
+.janela > * { flex: none; }
+.janela h2, .janela p { margin: 0; }
+.janela p { font-size: 13px; line-height: 1.5; }
+.sobre-app { display: flex; align-items: center; gap: 12px; }
+.sobre-app svg { width: 48px; height: 48px; flex: none; }
+.janela .autoria { color: var(--texto); background: var(--fundo); border-left: 3px solid var(--rosa); border-radius: 0 var(--raio) var(--raio) 0; padding: 10px 12px; overflow-wrap: anywhere; }
+.abas, .janela-botoes { display: flex; gap: 10px; }
+.abas .botao { flex: 1; min-height: 44px; }
+.janela-botoes { justify-content: flex-end; }
+.janela-botoes .pilula { flex: 1; }
+.sobre-texto { height: 200px; overflow: auto; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px; font-size: 12px; }
+.sobre-texto pre { margin: 0; white-space: pre-wrap; font-family: "Roboto Mono", monospace; font-size: 11px; line-height: 1.6; }
+.sobre-texto h3, .sobre-texto h4 { margin: 0 0 6px; font-size: 14px; }
+.sobre-texto h4 { margin-top: 16px; }
+.sobre-texto table { width: 100%; border-collapse: collapse; }
+.sobre-texto th, .sobre-texto td { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--borda); overflow-wrap: anywhere; }
+.janela code { color: var(--rosa); font-family: "Roboto Mono", monospace; font-size: 12px; text-align: center; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.apoio-qr { align-self: center; width: 188px; height: 188px; padding: 4px; background: #fff; border-radius: var(--raio); }
+.apoio-qr svg { display: block; width: 100%; height: 100%; }
+
 /* ---------- celular deitado ---------- */
 @media (orientation: landscape) and (max-height: 480px) {
   #app, .transporte { max-width: none; }

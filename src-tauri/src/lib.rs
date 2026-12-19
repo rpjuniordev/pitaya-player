@@ -15,6 +15,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_fs::{FsExt, OpenOptions};
+use tauri_plugin_opener::OpenerExt;
 
 use mixer::Cmd;
 use output::Engine;
@@ -56,7 +57,7 @@ fn arquivo_escolhido(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(dados(app)?.join("escolhido.pitaya"))
 }
 
-/// Vozes da Dora que vão dentro do app, para músicas cujo .pitaya não trouxe alguma.
+/// Vozes guia que vão dentro do app; as de uma versão anterior são trocadas ao abrir.
 fn instalar_vozes(dir: &Path) -> std::io::Result<()> {
     macro_rules! vozes {
         ($($nome:literal),*) => {
@@ -65,11 +66,15 @@ fn instalar_vozes(dir: &Path) -> std::io::Result<()> {
     }
     std::fs::create_dir_all(dir)?;
     for (nome, dados) in vozes![
-        "intro.wav", "verso.wav", "pre-refrao.wav", "refrao.wav",
-        "ponte.wav", "instrumental.wav", "solo.wav", "final.wav"
+        "ataque.wav", "cresce.wav", "crescendo.wav", "desce-o-tom.wav", "dois.wav",
+        "final.wav", "grande-pausa.wav", "instrumental.wav", "interludio.wav", "intro.wav",
+        "pausa.wav", "ponte.wav", "pos-refrao.wav", "pre-refrao.wav", "quatro.wav",
+        "refrao.wav", "repete.wav", "saida.wav", "segura.wav", "sobe-o-tom.wav",
+        "solo.wav", "suave.wav", "tres.wav", "ultima-vez.wav", "um.wav",
+        "verso.wav"
     ] {
         let p = dir.join(nome);
-        if !std::fs::metadata(&p).is_ok_and(|m| m.len() == dados.len() as u64) {
+        if !std::fs::read(&p).is_ok_and(|atual| atual == dados) {
             std::fs::write(p, dados)?;
         }
     }
@@ -160,6 +165,7 @@ fn carregar_musica(app: AppHandle, state: State<'_, AppState>, pasta: String) ->
     let c = library::carregar(Path::new(&pasta), &vozes)?;
     motor.send(Cmd::Load(Arc::new(c.song)))?;
     motor.send(Cmd::Cues(c.cues))?;
+    motor.send(Cmd::Contagem(c.contagem))?;
     Ok(c.info)
 }
 
@@ -218,11 +224,20 @@ fn estado(state: State<'_, AppState>) -> Result<Estado, String> {
     })
 }
 
+/// Abre o site oficial no navegador. O endereço é fixo aqui, nunca vem da tela.
+#[tauri::command(async)]
+fn abrir_site(app: AppHandle) -> Result<(), String> {
+    app.opener()
+        .open_url("https://github.com/rpjuniordev/pitaya-player", None::<&str>)
+        .map_err(|e| format!("Não consegui abrir o navegador: {e}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(AppState { engine: Engine::start(), ocupado: Arc::new(Mutex::new(())) })
         .setup(|app| {
             let app = app.handle();
@@ -246,7 +261,8 @@ pub fn run() {
             definir_master,
             definir_metronomo,
             definir_guia,
-            estado
+            estado,
+            abrir_site
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Pitaya Player");
